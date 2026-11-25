@@ -1,13 +1,18 @@
 import { Router } from 'express';
-import { auth, loginLimiter } from '../../middleware/auth.middleware.js';
-import { register, login, refresh, logout, me } from './auth.controller.js';
+import requireAuth from '../../middleware/requireAuth.js';
+import { makeLimiter } from '../../middleware/rateLimit.js';
+import { validate } from '../../middleware/validate.js';
+import { loginSchema, registerSchema } from './auth.schema.js';
+import * as auth from './auth.service.js';
 
 const router = Router();
 
-router.post('/register', loginLimiter, register);
-router.post('/login', loginLimiter, login);
-router.post('/refresh', refresh);
-router.post('/logout', logout);
-router.get('/me', auth, me);
+const loginLimiter = makeLimiter({ windowMs: 15 * 60_000, max: 10, skipSuccessfulRequests: true });
+
+router.post('/register', loginLimiter, validate(registerSchema), auth.register);
+router.post('/login', loginLimiter, validate(loginSchema), auth.login);
+router.post('/refresh', auth.refresh);
+router.post('/logout', auth.logout);
+router.get('/me', requireAuth, auth.me);
 
 export default router;
