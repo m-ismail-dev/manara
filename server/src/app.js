@@ -3,6 +3,7 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import cors from 'cors';
 import path from 'node:path';
+import fs from 'node:fs';
 
 import { fileURLToPath } from 'node:url';
 import { validateEnv, env } from './config/env.js';
