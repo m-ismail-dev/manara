@@ -11,3 +11,154 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum Role {
+  student
+  lecturer
+  admin
+}
+
+enum LectureStatus {
+  scheduled
+  moved
+  cancelled
+}
+
+enum Audience {
+  general
+  course
+  personal
+}
+
+model User {
+  id                  Int            @id @default(autoincrement())
+  username            String         @unique
+  passwordHash        String
+  fullName            String
+  role                Role
+  taughtCourses       Course[]       @relation("CourseLecturer")
+  enrollments         Enrollment[]
+  refreshTokens       RefreshToken[]
+  authored            Announcement[] @relation("AnnouncementAuthor")
+  received            Announcement[] @relation("AnnouncementRecipient")
+  uploads             Material[]
+  authoredAssignments Assignment[]   @relation("AssignmentAuthor")
+  submissions         Submission[]
+  attendances         Attendance[]
+}
+
+model RefreshToken {
+  id        Int      @id @default(autoincrement())
+  tokenHash String   @unique
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+}
+
+model Course {
+  id            Int            @id @default(autoincrement())
+  code          String         @unique
+  name          String
+  lecturerId    Int
+  lecturer      User           @relation("CourseLecturer", fields: [lecturerId], references: [id])
+  enrollments   Enrollment[]
+  lectures      Lecture[]
+  announcements Announcement[]
+  materials     Material[]
+  assignments   Assignment[]
+}
+
+model Enrollment {
+  studentId Int
+  courseId  Int
+  student   User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course    Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@id([studentId, courseId])
+}
+
+model Lecture {
+  id          Int           @id @default(autoincrement())
+  courseId    Int
+  course      Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  date        DateTime      @db.Date
+  startTime   String
+  endTime     String
+  room        String?
+  onlineUrl   String?
+  status      LectureStatus @default(scheduled)
+  topic       String?
+  description String?
+  updatedAt   DateTime      @updatedAt
+  materials   Material[]
+  attendances Attendance[]
+
+  @@index([courseId, date])
+}
+
+model Announcement {
+  id          Int      @id @default(autoincrement())
+  title       String
+  body        String
+  audience    Audience
+  courseId    Int?
+  course      Course?  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  recipientId Int?
+  recipient   User?    @relation("AnnouncementRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  authorId    Int
+  author      User     @relation("AnnouncementAuthor", fields: [authorId], references: [id])
+  createdAt   DateTime @default(now())
+
+  @@index([audience, createdAt])
+}
+
+model Material {
+  id           Int      @id @default(autoincrement())
+  title        String
+  courseId     Int
+  course       Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lectureId    Int?
+  lecture      Lecture? @relation(fields: [lectureId], references: [id], onDelete: SetNull)
+  fileName     String
+  storedName   String
+  fileSize     Int
+  uploadedById Int
+  uploadedBy   User     @relation(fields: [uploadedById], references: [id])
+  createdAt    DateTime @default(now())
+}
+
+model Assignment {
+  id          Int          @id @default(autoincrement())
+  title       String
+  description String?
+  courseId    Int
+  course      Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  dueAt       DateTime
+  authorId    Int
+  author      User         @relation("AssignmentAuthor", fields: [authorId], references: [id])
+  createdAt   DateTime     @default(now())
+  submissions Submission[]
+}
+
+model Submission {
+  id           Int        @id @default(autoincrement())
+  assignmentId Int
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  studentId    Int
+  student      User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  fileName     String
+  storedName   String
+  fileSize     Int
+  submittedAt  DateTime   @default(now())
+
+  @@unique([assignmentId, studentId])
+}
+
+model Attendance {
+  lectureId Int
+  studentId Int
+  lecture   Lecture @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+  student   User    @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@id([lectureId, studentId])
+}
