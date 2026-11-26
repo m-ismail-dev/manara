@@ -106,6 +106,18 @@ Returns the same user object as login.
 
 `role` is one of `student`, `lecturer`, `admin`.
 
+**POST `/api/users`** (admin)
+```json
+{ "username": "lecturer2", "fullName": "Ahmed Ali", "password": "...", "role": "lecturer" }
+```
+Creates a user with the supplied role. Response `201` with the user object. Errors: `403 FORBIDDEN`, `409 USERNAME_TAKEN`.
+
+**PATCH `/api/users/:id`** (admin)
+```json
+{ "role": "lecturer" }
+```
+Changes an existing user's role. Response `200` with the updated user object. Errors: `403 FORBIDDEN`, `404 NOT_FOUND`.
+
 ---
 
 ## 4. Permissions
@@ -124,8 +136,9 @@ Returns the same user object as login.
 | Create, edit, delete assignments | no | own courses | all |
 | Submit or replace own submission (before the deadline) | yes | no | no |
 | Read submissions and download their files | own only | own courses | all |
+| Create users and change user roles | no | no | yes |
 
-Users, courses, enrollments and the schedule are managed by a seed script (and a database viewer), not by API endpoints. A resource the caller is not allowed to see answers `404`, not `403`.
+Courses, enrollments and the schedule are managed by a seed script (and a database viewer), not by API endpoints. A resource the caller is not allowed to see answers `404`, not `403`.
 
 ---
 

@@ -13,15 +13,18 @@ const CODES = {
   INTERNAL_ERROR: [500, 'حدث خطأ في الخادم.'],
 };
 
-export class ApiError extends Error {
+export class AppError extends Error {
   constructor(code, fields) {
     super(CODES[code]?.[1] ?? CODES.INTERNAL_ERROR[1]);
-    this.name = 'ApiError';
+    this.name = 'AppError';
     this.code = CODES[code] ? code : 'INTERNAL_ERROR';
     this.status = CODES[this.code][0];
     this.fields = fields;
   }
 }
+
+// Kept temporarily so existing modules can migrate without changing their API behavior.
+export const ApiError = AppError;
 
 export function parse(schema, data) {
   const result = schema.safeParse(data);
@@ -31,5 +34,5 @@ export function parse(schema, data) {
   for (const issue of result.error.issues) {
     fields[issue.path.join('.') || '_'] ??= 'قيمة غير صالحة';
   }
-  throw new ApiError('VALIDATION_ERROR', fields);
+  throw new AppError('VALIDATION_ERROR', fields);
 }
