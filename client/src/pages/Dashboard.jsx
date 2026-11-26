@@ -7,7 +7,9 @@ import { BASE_URL } from "../lib/api";
 export default function Dashboard() {
   useEffect(function () {
     async function getAnnouncements() {
-      const res = await fetch(`${BASE_URL}/announcements?scope=forYou`);
+      const res = await fetch(`${BASE_URL}/announcements?scope=forYou`, {
+        credentials: "include",
+      });
 
       const data = await res.json();
 
