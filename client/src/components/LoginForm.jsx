@@ -1,5 +1,3 @@
-"use client";
-
 import {
   ArrowLeft,
   ArrowRight,
@@ -9,28 +7,35 @@ import {
   Mail,
   User,
 } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { BASE_URL, login } from "../_lib/api.js";
+import { BASE_URL, login } from "../lib/api.js";
+import { Link, useNavigate } from "react-router";
 
 export default function LoginForm() {
-  const router = useRouter();
-
   const [username, setUsername] = useState("student1");
   const [password, setPassword] = useState("password");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const navigate = useNavigate();
+
   async function handleSubmit(e) {
     e.preventDefault();
-
     setError("");
     setLoading(true);
-
     try {
-      const data = await login(username, password);
+      const res = await fetch(`${BASE_URL}/auth/login`, {
+        method: "post",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          // ...options?.headers,
+        },
+        body: JSON.stringify({ username, password }),
+      });
+
+      const data = await res.json();
 
       console.log(data);
 
@@ -39,16 +44,14 @@ export default function LoginForm() {
           data.message || "اسم المستخدم أو كلمة المرور غير صحيحة",
         );
       }
-
       // The backend should return the user, not the JWT.
       const role = data.user?.role;
-
       if (role === "admin") {
-        router.push("/#");
+        navigate("/#");
         // } else if (role === "lecturer") {
-        //   router.push("/dashboard");
+        //   navigate("/dashboard");
       } else {
-        router.push("/dashboard");
+        navigate("/");
       }
     } catch (err) {
       setError(err.message || "تعذر تسجيل الدخول. يرجى المحاولة مرة أخرى");

@@ -1,11 +1,19 @@
-import { getCurrentUser } from "@/_lib/api";
+import { BASE_URL, getCurrentUser } from "../lib/api";
 import { Bell, Search } from "lucide-react";
-import Image from "next/image";
 
-export default async function Header() {
-  const currentUser = await getCurrentUser();
+export default function Header() {
+  // const res = await fetch(`${BASE_URL}/auth/me`, {
+  //   method: "GET",
+  //   credentials: "include",
+  //   headers: {
+  //     "Content-Type": "application/json",
+  //     // ...options?.headers,
+  //   },
+  // });
 
-  console.log(currentUser);
+  // const currentUser = await res.json();
+
+  // console.log(currentUser);
 
   return (
     <header className="sticky top-0 z-30 bg-white border-b border-slate-200 px-5 lg:px-8 py-4">
@@ -31,8 +39,8 @@ export default async function Header() {
           </button>
 
           <div className="flex items-center gap-3">
-            <Image
-              src="/images/avatar.png"
+            <img
+              src="/avatar.png"
               alt="User profile"
               width={42}
               height={42}

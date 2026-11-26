@@ -1,8 +1,22 @@
-import DashboardActivities from "@/_components/DashboardActivities";
-import DashboardAnnouncement from "@/_components/DashboardAnnouncements";
-import DashboardCourses from "@/_components/DashboardCourses";
+import { useEffect } from "react";
+import DashboardActivities from "../components/DashboardActivities";
+import DashboardAnnouncement from "../components/DashboardAnnouncements";
+import DashboardCourses from "../components/DashboardCourses";
+import { BASE_URL } from "../lib/api";
 
-export default function page() {
+export default function Dashboard() {
+  useEffect(function () {
+    async function getAnnouncements() {
+      const res = await fetch(`${BASE_URL}/announcements?scope=forYou`);
+
+      const data = await res.json();
+
+      console.log(data);
+    }
+
+    getAnnouncements();
+  }, []);
+
   return (
     <div className="space-y-8">
       {/* Welcome */}

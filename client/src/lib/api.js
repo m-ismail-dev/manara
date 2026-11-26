@@ -1,4 +1,4 @@
-export const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
+export const BASE_URL = "http://localhost:3000/api";
 
 export async function apiFetch(endpoint, options) {
   const response = await fetch(`${BASE_URL}${endpoint}`, {
@@ -6,7 +6,7 @@ export async function apiFetch(endpoint, options) {
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
-      // ...options?.headers,
+      ...options?.headers,
     },
   });
 

@@ -1,9 +1,7 @@
-import Link from "next/link";
 import { GraduationCap } from "lucide-react";
-import LoginHero from "@/_components/LoginHero";
-import LoginForm from "@/_components/LoginForm";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import LoginHero from "../components/LoginHero";
+import LoginForm from "../components/LoginForm";
+import { Link } from "react-router";
 
 export default function Login() {
   return (
@@ -33,7 +31,7 @@ export default function Login() {
               هل تعاني من مشاكل في تسجيل الدخول؟
             </p>
             <Link
-              href="#"
+              to="#"
               className="inline-block mt-2 text-sm font-semibold text-blue-600 hover:text-blue-700"
             >
               تواصل مع مركز المساعدة

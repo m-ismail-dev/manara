@@ -9,7 +9,7 @@ import {
   FileQuestion,
   ChartColumn,
 } from "lucide-react";
-import Link from "next/link";
+import { Link } from "react-router";
 
 const navigation = [
   {
@@ -75,7 +75,7 @@ export default function SideNav() {
           return (
             <Link
               key={item.name}
-              href={item.href}
+              to={item.href}
               className="flex items-center gap-2 px-4 py-2 rounded-lg text-slate-200 hover:bg-slate-800 hover:text-white transition-colors"
             >
               <Icon size={20} />
@@ -89,7 +89,7 @@ export default function SideNav() {
 
       {/* Settings */}
       <Link
-        href={settings.href}
+        to={settings.href}
         className="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-200 hover:bg-slate-800"
       >
         <settings.icon size={20} />
