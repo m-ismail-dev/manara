@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const listAnnouncementsSchema = z.object({
   query: z.object({
-    scope: z.enum(['general', 'forYou']),
+    scope: z.enum(['general', 'forYou']).default('general'),
     limit: z.coerce.number().int().min(1).max(100).default(50),
   }).strict(),
 });
