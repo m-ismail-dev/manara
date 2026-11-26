@@ -31,3 +31,67 @@ export async function logoutUser() {
     method: "POST",
   });
 }
+
+export async function getAnnouncements() {
+  try {
+    const res = await fetch(`${BASE_URL}/announcements?scope=forYou`, {
+      credentials: "include",
+    });
+
+    const data = await res.json();
+
+    if (!data.length) throw new Error("تعزر تحميل الاعلانات!!!");
+
+    return data;
+  } catch (err) {
+    console.log(err);
+  }
+}
+
+export async function getGeneralAnnouncements() {
+  try {
+    const res = await fetch(`${BASE_URL}/announcements?scope=general`, {
+      credentials: "include",
+    });
+
+    const data = await res.json();
+
+    if (!data.length) throw new Error("تعزر تحميل الاعلانات!!!");
+
+    return data;
+  } catch (err) {
+    console.log(err);
+  }
+}
+
+export async function getTimeTable() {
+  try {
+    const res = await fetch(`${BASE_URL}/lectures?from=&to=`, {
+      credentials: "include",
+    });
+
+    const data = await res.json();
+
+    if (!data.length) throw new Error("تعزر تحميل المحاضرات!!!");
+
+    return data;
+  } catch (err) {
+    console.log(err);
+  }
+}
+
+export async function getCourses() {
+  try {
+    const res = await fetch(`${BASE_URL}/courses`, {
+      credentials: "include",
+    });
+
+    const data = await res.json();
+
+    if (!data.length) throw new Error("تعزر تحميل المحاضرات!!!");
+
+    return data;
+  } catch (err) {
+    console.log(err);
+  }
+}

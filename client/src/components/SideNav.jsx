@@ -18,38 +18,54 @@ const navigation = [
     href: "/",
     icon: LayoutDashboard,
   },
-  { name: "My Courses", nameAr: "المحاضرات", href: "/courses", icon: BookOpen },
+  {
+    name: "My Courses",
+    nameAr: "المحاضرات",
+    // href: "/courses",
+    href: "#",
+    icon: BookOpen,
+  },
   {
     name: "Announcements",
     nameAr: "الاعلانات",
-    href: "/announcements",
+    // href: "/announcements",
+    href: "#",
     icon: Megaphone,
   },
   {
     name: "Calendar",
     nameAr: "التقويم",
-    href: "/calendar",
+    // href: "/calendar",
+    href: "#",
     icon: CalendarDays,
   },
   {
     name: "Assignments",
     nameAr: "التكاليف",
-    href: "/assignments",
+    // href: "/assignments",
+    href: "#",
     icon: ClipboardList,
   },
   {
     name: "Quizzes",
     nameAr: "الاختبارات",
-    href: "/quizzes",
+    // href: "/quizzes",
+    href: "#",
     icon: FileQuestion,
   },
-  { name: "Grades", nameAr: "الدرجات", href: "/grades", icon: ChartColumn },
+  {
+    name: "Grades",
+    nameAr: "الدرجات",
+    // href: "/grades",
+    href: "#",
+    icon: ChartColumn,
+  },
 ];
 
 const settings = {
   name: "Settings",
   nameAr: "الضبط",
-  href: "/settings",
+  // href: "/settings",
   icon: Settings,
 };
 

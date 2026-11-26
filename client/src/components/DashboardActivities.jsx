@@ -1,11 +1,14 @@
+import { useQuery } from "@tanstack/react-query";
 import { BookOpen, CalendarDays, ClipboardList, FileText } from "lucide-react";
+import { getTimeTable } from "../lib/api";
+import { useEffect, useState } from "react";
 
 const activities = [
   {
     title: "Project Report",
     course: "Web Development",
     date: "Nov 28, 2026",
-    type: "Assignment",
+    type: "تكليف",
     icon: FileText,
     color: "text-orange-500",
   },
@@ -13,21 +16,69 @@ const activities = [
     title: "HTML Basics",
     course: "Web Development",
     date: "Nov 30, 2026",
-    type: "Quiz",
+    type: "اختبار",
     icon: ClipboardList,
     color: "text-red-500",
   },
   {
-    title: "Drilling Fluids",
-    course: "Petroleum Engineering",
+    title: "React",
+    course: "Advanced JS",
     date: "Dec 02, 2026",
-    type: "Lecture",
+    type: "درس",
     icon: BookOpen,
     color: "text-blue-500",
   },
 ];
 
+function ActivitySkeleton() {
+  return (
+    <div className="space-y-5 animate-pulse">
+      {[1, 2, 3, 4].map((item) => (
+        <article key={item} className="flex gap-3">
+          {/* Icon placeholder */}
+          <div className="mt-1 w-5 h-5 rounded-md bg-slate-200 shrink-0" />
+
+          <div className="min-w-0 flex-1 space-y-2">
+            {/* Date */}
+            <div className="h-3 w-20 bg-slate-200 rounded" />
+
+            {/* Title */}
+            <div className="h-4 w-3/4 bg-slate-200 rounded" />
+
+            {/* Course */}
+            <div className="h-3 w-1/2 bg-slate-200 rounded" />
+
+            {/* Activity type */}
+            <div className="h-6 w-20 bg-slate-200 rounded-md mt-2" />
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}
+
 export default function DashboardActivities() {
+  const [isPending, setIsPending] = useState(true);
+
+  useEffect(function () {
+    setInterval(() => {
+      setIsPending(false);
+    }, 1000);
+  }, []);
+
+  // TODO: implement use query and remove useEffect
+
+  // const {
+  //   isPending,
+  //   data: timeTable,
+  //   error,
+  // } = useQuery({
+  //   queryKey: ["time-table"],
+  //   queryFn: getTimeTable,
+  // });
+
+  if (isPending) return <ActivitySkeleton />;
+
   return (
     <aside className="bg-white border border-slate-200 rounded-2xl p-5 h-fit">
       <div className="flex items-center gap-2 mb-6">

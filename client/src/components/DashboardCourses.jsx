@@ -1,4 +1,7 @@
 import { BookOpen } from "lucide-react";
+import { getCourses } from "../lib/api";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 
 const courses = [
   {
@@ -31,7 +34,64 @@ const courses = [
   },
 ];
 
+function CourseSkeleton() {
+  return (
+    <div className="animate-pulse">
+      {[1, 2, 3].map((item) => (
+        <article key={item} className="border border-slate-200 rounded-xl p-4">
+          {/* Course code and icon */}
+          <div className="flex justify-between items-center">
+            <div className="h-3 w-16 bg-slate-200 rounded" />
+            <div className="h-5 w-5 bg-slate-200 rounded" />
+          </div>
+
+          {/* Course title */}
+          <div className="h-5 w-3/4 bg-slate-200 rounded mt-5" />
+
+          {/* Instructor */}
+          <div className="h-3 w-1/2 bg-slate-200 rounded mt-2" />
+
+          {/* Progress section */}
+          <div className="mt-6">
+            <div className="flex justify-between mb-3">
+              <div className="h-3 w-24 bg-slate-200 rounded" />
+              <div className="h-3 w-8 bg-slate-200 rounded" />
+            </div>
+
+            {/* Progress bar */}
+            <div className="h-2 bg-slate-200 rounded-full" />
+          </div>
+
+          {/* Button */}
+          <div className="h-4 w-24 bg-slate-200 rounded mt-6" />
+        </article>
+      ))}
+    </div>
+  );
+}
+
 export default function DashboardCourses() {
+  const [isPending, setIsPending] = useState(true);
+
+  useEffect(function () {
+    setInterval(() => {
+      setIsPending(false);
+    }, 1000);
+  }, []);
+
+  // TODO: implement use query and remove useEffect
+
+  // const {
+  //   isPending,
+  //   data: courses,
+  //   error,
+  // } = useQuery({
+  //   queryKey: ["courses"],
+  //   queryFn: getCourses,
+  // });
+
+  if (isPending) return <CourseSkeleton />;
+
   return (
     <section className="bg-white border border-slate-200 rounded-2xl p-5">
       <div className="flex justify-between items-center mb-5">
