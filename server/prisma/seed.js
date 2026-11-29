@@ -1,4 +1,6 @@
 import "dotenv/config";
+import fs from "node:fs/promises";
+import path from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { hash } from "bcrypt";
 import { PrismaClient } from "../generated/prisma/client.ts";
@@ -23,26 +25,61 @@ const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: databaseUrl }),
 });
 
-const day = (offset: number) => {
+const day = (offset) => {
   const date = new Date();
   date.setUTCHours(0, 0, 0, 0);
   date.setUTCDate(date.getUTCDate() + offset);
   return date;
 };
 
-const atUTC = (dayOffset: number, hour: number, minute = 0) => {
+const atUTC = (dayOffset, hour, minute = 0) => {
   const date = day(dayOffset);
   date.setUTCHours(hour, minute, 0, 0);
   return date;
 };
 
-const lectureDate = (offset: number) => day(offset);
+const lectureDate = (offset) => day(offset);
+
+function samplePdf() {
+  const stream = "BT /F1 14 Tf 72 720 Td (Manara sample document) Tj ET\n";
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+    `<< /Length ${Buffer.byteLength(stream)} >>\nstream\n${stream}endstream`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+  ];
+  const header = "%PDF-1.4\n";
+  let offset = Buffer.byteLength(header);
+  const offsets = [];
+  const body = objects.map((object, index) => {
+    offsets.push(offset);
+    const entry = `${index + 1} 0 obj\n${object}\nendobj\n`;
+    offset += Buffer.byteLength(entry);
+    return entry;
+  }).join("");
+  const xref = `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map((value) => `${String(value).padStart(10, "0")} 00000 n \n`).join("")}`;
+  const trailer = `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${offset}\n%%EOF\n`;
+  return Buffer.from(`${header}${body}${xref}${trailer}`);
+}
+
+async function writeSeedFiles(storedNames) {
+  const content = samplePdf();
+  const uploadDir = path.resolve(process.cwd(), "uploads");
+  await Promise.all(storedNames.map(async (storedName) => {
+    const target = path.resolve(uploadDir, storedName);
+    if (!target.startsWith(`${uploadDir}${path.sep}`)) throw new Error("Invalid seed file path.");
+    await fs.mkdir(path.dirname(target), { recursive: true });
+    await fs.writeFile(target, content);
+  }));
+  return content.length;
+}
 
 async function main() {
   const [adminHash, lecturerHash, studentHash] = await Promise.all([
-    hash(passwords.admin!, 12),
-    hash(passwords.lecturer!, 12),
-    hash(passwords.student!, 12),
+    hash(passwords.admin, 12),
+    hash(passwords.lecturer, 12),
+    hash(passwords.student, 12),
   ]);
 
   const admin = await prisma.user.upsert({
@@ -60,7 +97,7 @@ async function main() {
     ["lecturer1", "د. عمر حسن"],
     ["lecturer2", "أ. سارة عبد الرحمن"],
     ["lecturer3", "م. محمد الطيب"],
-  ] as const;
+  ];
 
   const lecturers = await Promise.all(
     lecturerSpecs.map(([username, fullName]) =>
@@ -85,7 +122,7 @@ async function main() {
     ["student10", "نور الهدى علي"],
     ["student11", "عبد الله النور"],
     ["student12", "رنا خالد"],
-  ] as const;
+  ];
 
   const students = await Promise.all(
     studentSpecs.map(([username, fullName]) =>
@@ -104,7 +141,7 @@ async function main() {
     { code: "CS305", name: "شبكات الحاسوب", lecturer: 1 },
     { code: "MATH201", name: "الرياضيات المتقطعة", lecturer: 2 },
     { code: "CS310", name: "تطوير تطبيقات الويب", lecturer: 2 },
-  ] as const;
+  ];
 
   const courses = await Promise.all(
     courseSpecs.map(({ code, name, lecturer }) =>
@@ -127,7 +164,7 @@ async function main() {
     prisma.enrollment.deleteMany(),
   ]);
 
-  const enrollmentRows: { studentId: number; courseId: number }[] = [];
+  const enrollmentRows = [];
   courses.forEach((course, courseIndex) => {
     for (let i = 0; i < 6; i++) {
       const student = students[(courseIndex * 2 + i) % students.length];
@@ -135,6 +172,18 @@ async function main() {
     }
   });
   await prisma.enrollment.createMany({ data: enrollmentRows, skipDuplicates: true });
+
+  const seedStoredNames = [
+    ...courses.flatMap((course) => [
+      `seed/${course.code.toLowerCase()}-lecture-02.pdf`,
+      `seed/${course.code.toLowerCase()}-reference.pdf`,
+    ]),
+    ...courses.flatMap((course, courseIndex) => Array.from({ length: 3 }, (_, studentIndex) => {
+      const student = students[(courseIndex * 2 + studentIndex) % students.length];
+      return `seed/submissions/${student.username}-${course.code.toLowerCase()}-assignment-01.pdf`;
+    })),
+  ];
+  const seedFileSize = await writeSeedFiles(seedStoredNames);
 
   const lectureTopics = [
     ["مقدمة ومفاهيم أساسية", "النموذج العلائقي", "التطبيع وقواعد البيانات"],
@@ -145,7 +194,7 @@ async function main() {
     ["أساسيات HTTP", "واجهات React", "ربط الواجهة بقاعدة البيانات"],
   ];
 
-  const lecturesByCourse: { id: number; courseId: number; offset: number }[][] = [];
+  const lecturesByCourse = [];
   for (let c = 0; c < courses.length; c++) {
     const course = courses[c];
     const offsets = [-7, -2, 1, 4, 8];
@@ -218,7 +267,7 @@ async function main() {
     },
   });
 
-  const materialsByCourse: { id: number; courseId: number }[][] = [];
+  const materialsByCourse = [];
   for (let c = 0; c < courses.length; c++) {
     const course = courses[c];
     const lecturer = lecturers[courseSpecs[c].lecturer];
@@ -231,7 +280,7 @@ async function main() {
           lectureId: lecture.id,
           fileName: `${course.code.toLowerCase()}-lecture-02.pdf`,
           storedName: `seed/${course.code.toLowerCase()}-lecture-02.pdf`,
-          fileSize: 524288 + c * 1024,
+          fileSize: seedFileSize,
           uploadedById: lecturer.id,
           createdAt: atUTC(-2, 12),
         },
@@ -243,7 +292,7 @@ async function main() {
           lectureId: null,
           fileName: `${course.code.toLowerCase()}-reference.pdf`,
           storedName: `seed/${course.code.toLowerCase()}-reference.pdf`,
-          fileSize: 1048576 + c * 2048,
+          fileSize: seedFileSize,
           uploadedById: lecturer.id,
           createdAt: atUTC(-5, 11),
         },
@@ -252,7 +301,7 @@ async function main() {
     materialsByCourse.push(rows.map((row) => ({ id: row.id, courseId: course.id })));
   }
 
-  const assignmentsByCourse: { id: number; courseId: number }[][] = [];
+  const assignmentsByCourse = [];
   for (let c = 0; c < courses.length; c++) {
     const course = courses[c];
     const lecturer = lecturers[courseSpecs[c].lecturer];
@@ -296,7 +345,7 @@ async function main() {
           studentId: student.id,
           fileName: `${student.username}-${courses[c].code.toLowerCase()}-assignment-01.pdf`,
           storedName: `seed/submissions/${student.username}-${courses[c].code.toLowerCase()}-assignment-01.pdf`,
-          fileSize: 180000 + i * 12000,
+          fileSize: seedFileSize,
           submittedAt: atUTC(-1 + i, 8 + i),
         },
       });

@@ -5,6 +5,16 @@ A platform for university's announcements, timetables and  files management.
 
 ---
 
+# Set up
+
+```bash
+npm run install:all
+npm run db:generate
+npm run client:build
+npm run server:start
+# client is served same-origin with api in http://localhost:3000
+```
+
 ## 1. Screens and the endpoints they use
 
 | Screen | What it shows | Endpoints |
@@ -103,6 +113,12 @@ No body. Clears both cookies. Always `204`.
 
 **GET `/api/auth/me`**
 Returns the same user object as login.
+
+**PUT `/api/auth/password`** (student)
+```json
+{ "currentPassword": "...", "newPassword": "..." }
+```
+Changes the signed-in student's password. The current password is required; the new password must be 8–72 characters and different from the current one. Response `204`; all existing refresh sessions are revoked and a new session is issued for this browser.
 
 `role` is one of `student`, `lecturer`, `admin`.
 

@@ -89,14 +89,18 @@ export default function DashboardAnnouncement() {
     queryFn: getAnnouncements,
   });
 
-  const { isPending: isPendingGeneral, data: generalAnnouncements } = useQuery({
+  const {
+    isPending: isPendingGeneral,
+    data: generalAnnouncements,
+    error: generalError,
+  } = useQuery({
     queryKey: ["general-announcements"],
     queryFn: getGeneralAnnouncements,
   });
 
   if (isPending || isPendingGeneral) return <AnnouncementSkeleton />;
 
-  if (error) return <AnnouncementError />;
+  if (error || generalError) return <AnnouncementError />;
 
   return (
     <section className="bg-white border border-slate-200 rounded-2xl p-5">
@@ -118,7 +122,7 @@ export default function DashboardAnnouncement() {
           // console.log(dateAr);
           return (
             <article
-              key={item.title}
+              key={item.id}
               className="p-4 rounded-xl bg-slate-50 border border-slate-100"
             >
               <h3 className="font-semibold text-slate-800">{item.title}</h3>
@@ -126,7 +130,7 @@ export default function DashboardAnnouncement() {
               <p className="text-sm text-slate-600 mt-2">{item.body}</p>
 
               <div className="flex flex-wrap gap-3 mt-3 text-xs text-slate-400">
-                <span>{item.date}</span>
+                <span>{new Date(item.createdAt).toLocaleString("ar-SD")}</span>
                 <span>{item.authorName}</span>
               </div>
             </article>
@@ -137,7 +141,7 @@ export default function DashboardAnnouncement() {
           // console.log(dateAr);
           return (
             <article
-              key={item.title}
+              key={item.id}
               className="p-4 rounded-xl bg-slate-50 border border-slate-100"
             >
               <h3 className="font-semibold text-slate-800">{item.title}</h3>
@@ -145,7 +149,7 @@ export default function DashboardAnnouncement() {
               <p className="text-sm text-slate-600 mt-2">{item.body}</p>
 
               <div className="flex flex-wrap gap-3 mt-3 text-xs text-slate-400">
-                <span>{item.date}</span>
+                <span>{new Date(item.createdAt).toLocaleString("ar-SD")}</span>
                 <span>{item.authorName}</span>
               </div>
             </article>

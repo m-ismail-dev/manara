@@ -12,7 +12,7 @@
     "dev": "node --watch-path=./src --watch-preserve-output src/server.js",
     "db:generate": "npx prisma generate",
     "db:deploy": "npx prisma migrate deploy",
-    "db:seed": "npx tsx prisma/seed.ts"
+    "db:seed": "npx tsx prisma/seed.js"
   },
   "devDependencies": {
     "prisma": "^7.10.1",

@@ -5,34 +5,34 @@ import { Link } from "react-router";
 
 export default function Login() {
   return (
-    <main className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-5xl grid md:grid-cols-2 bg-white rounded-2xl shadow-xl overflow-hidden">
-        {/* Left panel */}
+    <main className="flex min-h-dvh items-center justify-center bg-slate-50 p-3 sm:p-5">
+      <div className="grid w-full max-w-5xl overflow-hidden rounded-2xl bg-white shadow-xl md:grid-cols-2">
         <LoginHero />
-        {/* Login form */}
-        <section className="p-7 sm:p-12 flex flex-col justify-center">
-          <div className="mb-9">
-            <div className="md:hidden flex items-center gap-2 mb-8 text-[#102A43]">
+        <section className="flex flex-col justify-center p-5 sm:p-8 md:p-10 lg:p-12">
+          <div className="mb-6 sm:mb-8">
+            <div className="mb-6 flex items-center gap-2 text-[#102A43] md:hidden">
               <GraduationCap size={30} />
               <span className="text-xl font-bold">منارة</span>
             </div>
 
-            <h2 className="text-3xl font-bold text-slate-900">اهلا بك</h2>
+            <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+              اهلا بك
+            </h2>
 
-            <p className="text-slate-500 mt-2">
+            <p className="mt-2 text-sm text-slate-500 sm:text-base">
               سجل دخولك حتى تصل الى ملفك الجامعي
             </p>
           </div>
 
           <LoginForm />
 
-          <div className="mt-8 pt-6 border-t border-slate-100 text-center">
+          <div className="mt-6 border-t border-slate-100 pt-5 text-center sm:mt-8 sm:pt-6">
             <p className="text-sm text-slate-500">
               هل تعاني من مشاكل في تسجيل الدخول؟
             </p>
             <Link
               to="#"
-              className="inline-block mt-2 text-sm font-semibold text-blue-600 hover:text-blue-700"
+              className="mt-2 inline-block text-sm font-semibold text-blue-600 hover:text-blue-700"
             >
               تواصل مع مركز المساعدة
             </Link>

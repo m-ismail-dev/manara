@@ -1,116 +1,102 @@
 import {
-  GraduationCap,
-  Settings,
-  LayoutDashboard,
   BookOpen,
-  Megaphone,
   CalendarDays,
   ClipboardList,
-  FileQuestion,
-  ChartColumn,
+  FolderOpen,
+  GraduationCap,
+  LayoutDashboard,
+  Megaphone,
+  Settings,
+  ShieldCheck,
+  X,
 } from "lucide-react";
-import { Link } from "react-router";
+import { NavLink } from "react-router";
 
 const navigation = [
-  {
-    name: "Dashboard",
-    nameAr: "الرئيسية",
-    href: "/",
-    icon: LayoutDashboard,
-  },
-  {
-    name: "My Courses",
-    nameAr: "المحاضرات",
-    // href: "/courses",
-    href: "#",
-    icon: BookOpen,
-  },
-  {
-    name: "Announcements",
-    nameAr: "الاعلانات",
-    // href: "/announcements",
-    href: "#",
-    icon: Megaphone,
-  },
-  {
-    name: "Calendar",
-    nameAr: "التقويم",
-    // href: "/calendar",
-    href: "#",
-    icon: CalendarDays,
-  },
-  {
-    name: "Assignments",
-    nameAr: "التكاليف",
-    // href: "/assignments",
-    href: "#",
-    icon: ClipboardList,
-  },
-  {
-    name: "Quizzes",
-    nameAr: "الاختبارات",
-    // href: "/quizzes",
-    href: "#",
-    icon: FileQuestion,
-  },
-  {
-    name: "Grades",
-    nameAr: "الدرجات",
-    // href: "/grades",
-    href: "#",
-    icon: ChartColumn,
-  },
+  ["الرئيسية", "/", LayoutDashboard],
+  ["المقررات", "/courses", BookOpen],
+  ["الإعلانات", "/announcements", Megaphone],
+  ["الجدول", "/timetable", CalendarDays],
+  ["الواجبات", "/assignments", ClipboardList],
+  ["الملفات", "/files", FolderOpen],
 ];
 
-const settings = {
-  name: "Settings",
-  nameAr: "الضبط",
-  // href: "/settings",
-  icon: Settings,
-};
+const linkClass = (active) =>
+  `flex items-center gap-3 rounded-lg px-4 py-3 text-slate-200 hover:bg-slate-800 ${
+    active ? "bg-slate-800 text-white" : ""
+  }`;
 
-export default function SideNav() {
+export default function SideNav({ user, open = false, onClose }) {
   return (
-    <aside className="hidden lg:flex flex-col sticky top-0 h-screen bg-slate-900 text-white p-5">
-      {/* Logo */}
-      <div className="flex items-center gap-3 mb-10">
-        <div className="bg-blue-600 p-2 rounded-xl">
-          <GraduationCap size={28} />
-        </div>
-        <div>
-          <h1 className="font-bold text-2xl">جامعة السودان</h1>
-          <p className="text-md text-slate-400">اداره التعليم الالكتروني</p>
-        </div>
-      </div>
+    <>
+      {open && (
+        <button
+          type="button"
+          aria-label="إغلاق القائمة"
+          className="fixed inset-0 z-40 bg-slate-950/50 lg:hidden"
+          onClick={onClose}
+        />
+      )}
 
-      {/* Navigation */}
-      <nav className="flex-1 space-y-2">
-        {navigation.map((item) => {
-          const Icon = item.icon;
+      <aside
+        className={`fixed inset-y-0 right-0 z-50 flex h-dvh w-[280px] max-w-[82vw] flex-col bg-slate-900 p-5 text-white transition-transform duration-300 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-auto lg:max-w-none lg:translate-x-0 ${
+          open ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
+        <div className="mb-8 flex items-center justify-between lg:mb-10">
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl bg-blue-600 p-2">
+              <GraduationCap size={28} />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold">منارة</h1>
+              <p className="text-sm text-slate-400">إدارة التعليم الإلكتروني</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="إغلاق القائمة"
+            className="rounded-lg p-2 text-slate-300 hover:bg-slate-800 lg:hidden"
+          >
+            <X size={22} />
+          </button>
+        </div>
 
-          return (
-            <Link
-              key={item.name}
-              to={item.href}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg text-slate-200 hover:bg-slate-800 hover:text-white transition-colors"
+        <nav className="flex-1 space-y-2 overflow-y-auto">
+          {navigation.map(([name, to, Icon]) => (
+            <NavLink
+              end={to === "/"}
+              key={to}
+              to={to}
+              onClick={onClose}
+              className={({ isActive }) => linkClass(isActive)}
             >
               <Icon size={20} />
-              <span className="text-md font-medium lg:text-xl">
-                {item.nameAr}
-              </span>
-            </Link>
-          );
-        })}
-      </nav>
+              <span className="font-medium">{name}</span>
+            </NavLink>
+          ))}
+          {user?.role === "admin" && (
+            <NavLink
+              to="/admin"
+              onClick={onClose}
+              className={({ isActive }) => linkClass(isActive)}
+            >
+              <ShieldCheck size={20} />
+              <span className="font-medium">إدارة النظام</span>
+            </NavLink>
+          )}
+        </nav>
 
-      {/* Settings */}
-      <Link
-        to={settings.href}
-        className="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-200 hover:bg-slate-800"
-      >
-        <settings.icon size={20} />
-        <span className="text-md lg:text-lg">{settings.nameAr}</span>
-      </Link>
-    </aside>
+        <NavLink
+          to="/settings"
+          onClick={onClose}
+          className={({ isActive }) => linkClass(isActive)}
+        >
+          <Settings size={20} />
+          <span>الإعدادات</span>
+        </NavLink>
+      </aside>
+    </>
   );
 }

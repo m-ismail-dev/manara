@@ -1,58 +1,38 @@
 import {
   ArrowLeft,
-  ArrowRight,
+  ChevronDown,
   Eye,
   EyeOff,
   LockKeyhole,
-  Mail,
   User,
 } from "lucide-react";
 import { useState } from "react";
-import { BASE_URL, login } from "../lib/api.js";
+import { login } from "../lib/api.js";
 import { Link, useNavigate } from "react-router";
 
 export default function LoginForm() {
-  const [username, setUsername] = useState("student1");
-  const [password, setPassword] = useState("password");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showDemoAccounts, setShowDemoAccounts] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
+
+  function fillDemoAccount(account) {
+    setUsername(account);
+    setPassword("password");
+    setError("");
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
     setLoading(true);
     try {
-      const res = await fetch(`${BASE_URL}/auth/login`, {
-        method: "post",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-          // ...options?.headers,
-        },
-        body: JSON.stringify({ username, password }),
-      });
-
-      const data = await res.json();
-
-      console.log(data);
-
-      if (!data.id) {
-        throw new Error(
-          data.message || "اسم المستخدم أو كلمة المرور غير صحيحة",
-        );
-      }
-      // The backend should return the user, not the JWT.
-      const role = data.user?.role;
-      if (role === "admin") {
-        navigate("/#");
-        // } else if (role === "lecturer") {
-        //   navigate("/dashboard");
-      } else {
-        navigate("/");
-      }
+      await login(username, password);
+      navigate("/");
     } catch (err) {
       setError(err.message || "تعذر تسجيل الدخول. يرجى المحاولة مرة أخرى");
     } finally {
@@ -101,7 +81,7 @@ export default function LoginForm() {
           </label>
 
           <Link
-            href="/forgot-password"
+            to="/forgot-password"
             className="text-sm font-medium text-blue-600 hover:text-blue-700"
           >
             هل نسيت كلمة المرور؟
@@ -155,6 +135,45 @@ export default function LoginForm() {
         {loading ? "جار تسجيل الدخول ..." : "تسجيل الدخول"}
         {!loading && <ArrowLeft size={18} />}
       </button>
+
+      {/* Demo accounts */}
+      <div className="border-t border-slate-100 pt-3">
+        <button
+          type="button"
+          onClick={() => setShowDemoAccounts((open) => !open)}
+          aria-expanded={showDemoAccounts}
+          className="mx-auto flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-700 transition"
+        >
+          <span>الحسابات التجريبية</span>
+          <ChevronDown
+            size={14}
+            className={`transition-transform ${showDemoAccounts ? "rotate-180" : ""}`}
+          />
+        </button>
+
+        {showDemoAccounts && (
+          <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-5">
+            {["admin", "lecturer1", "lecturer2", "student1", "student2"].map(
+              (account) => (
+                <button
+                  key={account}
+                  type="button"
+                  onClick={() => fillDemoAccount(account)}
+                  className="rounded border border-slate-200 bg-slate-50 px-1 py-2 text-[11px] font-semibold text-[#102A43] hover:border-blue-300 hover:bg-blue-50 transition sm:py-1.5"
+                >
+                  {account}
+                </button>
+              ),
+            )}
+            <p className="col-span-2 text-center text-[11px] text-slate-500 sm:col-span-5">
+              كلمة المرور:{" "}
+              <span className="font-semibold text-slate-700" dir="ltr">
+                password
+              </span>
+            </p>
+          </div>
+        )}
+      </div>
     </form>
   );
 }
